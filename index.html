@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Should you rent, lease, or own GPUs?</title>
+<meta name="description" content="A calculator for AI safety researchers and organizations that need compute. Answer five questions and see the cheapest way to get GPUs, with prices, links, and the math.">
+<meta property="og:title" content="Should you rent, lease, or own GPUs?">
+<meta property="og:description" content="A calculator for AI safety researchers and organizations that need compute. Answer five questions and see the cheapest way to get GPUs, with prices, links, and the math.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="robots" content="noindex"> <!-- draft: remove at launch, with the banner -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f4efe5' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%231d1a15' stroke-width='2.5' d='M6 4v22h22'/%3E%3Cpath fill='none' stroke='%231f7357' stroke-width='3' d='M6 13h22'/%3E%3Cpath fill='none' stroke='%2333628f' stroke-width='3' d='M6 26 28 6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=8299a3c5">
+</head>
+<body>
+<p class="draft"><strong>Draft for review.</strong> Please don’t share this yet.</p>
+
+<header class="top">
+  <h1>Should you rent, lease, or own GPUs?</h1>
+  <p class="deck">A calculator for AI safety researchers and organizations that need compute</p>
+  <p>Answer five questions about your project. Click here to <a href="#answer" id="example">look at an example</a>. <span id="fresh"></span></p>
+  <dl class="options">
+    <div class="rent"><dt>Rent</dt><dd>Pay by the hour and stop any time.</dd></div>
+    <div class="lease"><dt>Lease</dt><dd>Sign up for a fixed term and pay for every hour of it, even when the GPUs sit idle.</dd></div>
+    <div class="own"><dt>Own</dt><dd>Buy the machines, run them yourself, and resell them later.</dd></div>
+  </dl>
+</header>
+
+<div class="layout">
+
+<form id="form" autocomplete="off" aria-labelledby="form-title">
+  <h2 id="form-title">Your project</h2>
+  <details class="ai" id="ai">
+    <summary><span>Want your AI to fill this in?<small>Claude, ChatGPT, or a coding agent can work out most of the answers. You check them.</small></span></summary>
+    <ol>
+      <li>Copy this prompt into an AI that knows your work.
+        <small>A coding agent in your project folder, such as Claude Code or Codex, does best because it can read your job scripts and logs.</small>
+        <button type="button" data-copy="ai-prompt">Copy the prompt</button>
+        <details><summary>See the prompt</summary><textarea id="ai-prompt" rows="12" readonly spellcheck="false" aria-label="Prompt for your AI"></textarea></details>
+      </li>
+      <li>Answer its questions, and check its numbers.</li>
+      <li><span id="ai-link-step">Open the link it gives you, or paste its answer here.</span><span id="ai-paste-step" hidden>Paste its answer here.</span>
+        <textarea id="ai-answer" rows="3" spellcheck="false" aria-label="Your AI’s answer" placeholder="compute:"></textarea>
+      </li>
+    </ol>
+  </details>
+  <p class="ai-status" id="ai-status" role="status" hidden></p>
+  <fieldset>
+    <legend><span class="n">1</span>What are you running?</legend>
+    <p class="hint">Pick the closest. 8B and 70B are model sizes, in billions of parameters.</p>
+    <div id="presets" class="choices"></div>
+    <div id="hardware" class="hardware" hidden>
+      <div class="pair">
+        <label>GPU <select id="gpu"></select></label>
+        <label>How many <input id="count" type="number" min="1" max="4096" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="hint" id="hardware-hint"></p>
+    </div>
+  </fieldset>
+
+  <div class="needs-gpu">
+    <fieldset>
+      <legend><span class="n">2</span>How busy will the GPUs be?</legend>
+      <p class="hint">Count every hour of the week, nights and weekends too. A 40-hour work week is only 24%. This answer matters most.</p>
+      <div id="busy" class="choices"></div>
+      <details class="week">
+        <summary>Not sure? Work it out</summary>
+        <div class="pair">
+          <label>Hours of jobs a week <input id="week-hours" type="number" min="0" step="any" inputmode="decimal" aria-describedby="week-hint"></label>
+          <label id="week-each">GPUs each job uses <input id="week-gpus" type="number" min="1" step="1" inputmode="numeric"></label>
+        </div>
+        <p class="hint" id="week-hint">Add up every run. Three 10-hour runs make 30.</p>
+        <p id="week-result" role="status"></p>
+      </details>
+    </fieldset>
+
+    <div class="ask">
+      <label for="months"><span class="n">3</span>How many months are funded?</label>
+      <input id="months" type="number" min="1" max="60" step="1" inputmode="numeric" aria-describedby="months-hint">
+      <p class="hint" id="months-hint">Up to 60</p>
+    </div>
+
+    <div class="ask">
+      <label for="budget"><span class="n">4</span>What is the compute budget?</label>
+      <input id="budget" type="text" inputmode="text" aria-describedby="budget-hint">
+      <p class="hint" id="budget-hint">US dollars for the whole period, such as 60,000 or 60k. You can skip this.</p>
+    </div>
+
+    <fieldset>
+      <legend><span class="n">5</span>Are any of these true?</legend>
+      <label class="check"><input type="checkbox" id="canPause"><span>Our jobs can pause and resume<small>Adds cheaper spot machines, which the provider can take back at short notice</small></span></label>
+      <label class="check"><input type="checkbox" id="sensitive"><span>Our weights or data are sensitive<small>Leaves out marketplaces where strangers own the machines</small></span></label>
+      <label class="check"><input type="checkbox" id="canBuy"><span>Our funding can buy equipment<small>Many grants don’t allow it. We suggest buying only if you check this</small></span></label>
+    </fieldset>
+  </div>
+</form>
+
+<main id="results">
+  <p class="ai-status" id="shared" role="status" hidden></p>
+  <section id="answer" class="answer" aria-live="polite" tabindex="-1"></section>
+
+  <div id="rest" hidden>
+    <section id="next"></section>
+
+    <section id="quote" class="needs-gpu">
+      <h2 id="quote-box">Should you sign a lease quote?</h2>
+      <p>If a provider has sent you one, enter it here.</p>
+      <div class="quote">
+        <label>Price in the quote, $ <input id="quote-price" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Charged <select id="quote-unit"><option value="hour">per GPU-hour</option><option value="month">per month, all GPUs</option></select></label>
+        <label>Months <input id="quote-term" type="number" min="1" max="60" step="1" inputmode="numeric"></label>
+        <p id="verdict" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="free">
+      <h2>Free or subsidized compute</h2>
+      <p id="free-intro"></p>
+      <div id="programs"></div>
+    </section>
+
+    <section id="chart-section" class="needs-gpu">
+      <h2 id="chart-title"></h2>
+      <p id="chart-note"></p>
+      <ul id="legend" class="legend"></ul>
+      <div id="chart" class="chart"></div>
+      <details class="fold"><summary>See these numbers as a table</summary><div id="chart-table" class="scroll"></div></details>
+    </section>
+
+    <section id="math" class="needs-gpu">
+      <h2>Check the math</h2>
+
+      <h3>What each option costs</h3>
+      <dl id="formulas" class="formulas"></dl>
+
+      <details class="fold big">
+        <summary>How long your budget lasts <small>For rent, lease, and own</small></summary>
+        <div id="runway"></div>
+      </details>
+      <details id="assumptions-box" class="fold big">
+        <summary>Change the assumptions <small>Every number we use, with its source</small></summary>
+        <p>Edit any number and the whole page updates. <button type="button" id="reset" class="link" hidden>Go back to the sourced numbers</button></p>
+        <div id="assumptions" class="assumptions"></div>
+      </details>
+
+      <details class="fold big">
+        <summary>How the answer is chosen <small>The rules for rent, lease, and own</small></summary>
+        <dl id="rules" class="rules"></dl>
+      </details>
+    </section>
+  </div>
+</main>
+
+</div>
+
+<footer>
+  <p id="dates"></p>
+  <p>Hourly offers come from <a href="https://github.com/dstackai/gpuhunt">gpuhunt</a>. Lease prices and typical hourly prices come from <a href="https://getdeploying.com/dataset/gpu-prices">GetDeploying</a>, used under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. This page doesn’t track you or send your answers anywhere. It is general information, not financial or legal advice.</p>
+  <p id="post" hidden></p>
+</footer>
+
+<a id="peek" class="peek" href="#answer" hidden></a>
+
+<script src="prices.js?v=428f46e4"></script>
+<script src="data.js?v=dd970370"></script>
+<script src="logic.js?v=fb995c61"></script>
+<script src="app.js?v=c4bef5ce"></script>
+</body>
+</html>
